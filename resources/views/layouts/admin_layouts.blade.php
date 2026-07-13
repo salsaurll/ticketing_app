@@ -38,6 +38,13 @@
                             Manajemen Kategori
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('admin.events.index') }}"
+                        class="flex items-center {{ request()->routeIs('admin.events.*') ? 'bg-blue-50' : '' }}">
+                            <svg>...</svg>
+                            Manajemen Event
+                        </a>
+                    </li>
                 </ul>
             </div>
 

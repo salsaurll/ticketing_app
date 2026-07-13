@@ -119,6 +119,18 @@
             </div>
         @endif
 
+        <div class="mt-12 border-t pt-8 space-y-6">
+        <h2 class="text-xl font-bold text-gray-800">Event Terkait</h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            @forelse($relatedEvents as $related)
+                <x-event-card :event="$related" />
+            @empty
+                <p class="text-gray-500 col-span-full">Tidak ada event terkait lainnya yang akan datang.</p>
+            @endforelse
+        </div>
+    </div>
+
         <!-- Back Button -->
         <div class="mt-8">
             <a href="{{ route('home') }}" class="btn btn-outline btn-wide">

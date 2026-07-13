@@ -1,0 +1,107 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container mx-auto p-6 space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-800">Manajemen Event</h1>
+        <a href="{{ route('admin.events.create') }}" class="btn btn-primary">Tambah Event</a>
+    </div>
+
+    @if(session('success'))
+        <div class="alert alert-success shadow-lg">
+            <div><span>{{ session('success') }}</span></div>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-error shadow-lg">
+            <div><span>{{ session('error') }}</span></div>
+        </div>
+    @endif
+
+    <div class="card bg-base-100 shadow-xl p-4">
+        <form action="{{ route('admin.events.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div>
+                <label class="label"><span class="label-text">Cari</span></label>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Judul atau lokasi..." class="input input-bordered w-full">
+            </div>
+            <div>
+                <label class="label"><span class="label-text">Kategori</span></label>
+                <select name="kategori_id" class="select select-bordered w-full">
+                    <option value="">Semua Kategori</option>
+                    @foreach($kategoris as $kategori)
+                        <option value="{{ $kategori->id }}" {{ request('kategori_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="label"><span class="label-text">Urutkan Tanggal</span></label>
+                <select name="sort" class="select select-bordered w-full">
+                    <option value="asc" {{ request('sort', 'asc') == 'asc' ? 'selected' : '' }}>Terdekat (Asc)</option>
+                    <option value="desc" {{ request('sort') == 'desc' ? 'selected' : '' }}>Terjauh (Desc)</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn btn-info flex-1">Filter</button>
+                <a href="{{ route('admin.events.index') }}" class="btn btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto card bg-base-100 shadow-xl">
+        <table class="table w-full">
+            <thead>
+                <tr>
+                    <th>Gambar</th>
+                    <th>Judul</th>
+                    <th>Kategori</th>
+                    <th>Tanggal & Waktu</th>
+                    <th>Lokasi</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($events as $event)
+                <tr>
+                    <td>
+                        <img src="{{ $event->image_url }}" alt="{{ $event->judul }}" class="w-16 h-16 object-cover rounded-lg shadow">
+                    </td>
+                    <td class="font-bold">{{ $event->judul }}</td>
+                    <td>{{ $event->kategori->nama ?? '-' }}</td>
+                    <td>{{ $event->tanggal_waktu->format('d M Y, H:i') }}</td>
+                    <td>{{ $event->lokasi }}</td>
+                    <td>
+                        @if($event->status === 'Upcoming')
+                            <span class="badge badge-success text-white">Upcoming</span>
+                        @elseif($event->status === 'Ongoing')
+                            <span class="badge badge-warning text-white">Ongoing</span>
+                        @else
+                            <span class="badge badge-ghost">Completed</span>
+                        @endif
+                    </td>
+                    <td>
+                        <div class="flex gap-2">
+                            <a href="{{ route('events.show', $event->id) }}" target="_blank" class="btn btn-xs btn-ghost">View</a>
+                            <a href="{{ route('admin.events.edit', $event->id) }}" class="btn btn-xs btn-warning">Edit</a>
+                            <form action="{{ route('admin.events.destroy', $event->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus event ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-xs btn-error text-white">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="7" class="text-center py-4">Tidak ada data event ditemukan.</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex justify-center mt-4">
+        {{ $events->appends(request()->except('page'))->links() }}
+    </div>
+</div>
+@endsection
