@@ -124,7 +124,14 @@
         
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             @forelse($relatedEvents as $related)
-                <x-event-card :event="$related" />
+                <x-event-card 
+            :title="$related->judul"
+            :date="$related->tanggal_waktu"
+            :location="$related->lokasi"
+            :price="$related->tikets->min('harga') ?? 0"
+            :image="$related->gambar"
+            :href="route('events.show', $related->id)" 
+        />
             @empty
                 <p class="text-gray-500 col-span-full">Tidak ada event terkait lainnya yang akan datang.</p>
             @endforelse

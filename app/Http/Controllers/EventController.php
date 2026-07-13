@@ -202,4 +202,73 @@ class EventController extends Controller
             'relatedEvents' => $relatedEvents
         ]);
     }
+
+
+    //--------
+    // Challenge bulk delete dan clone
+    //---------
+
+    public function bulkDestroy(Request $request)
+    {
+        // 1. Validasi apakah ada ID event yang dipilih
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:events,id'
+        ], [
+            'ids.required' => 'Pilih minimal satu event yang ingin dihapus!'
+        ]);
+
+        $ids = $request->ids;
+        $deletedCount = 0;
+        $skippedCount = 0;
+
+        // 2. Cek satu per satu untuk keamanan data (menghindari hapus event yang sudah ada penjualan)
+        foreach ($ids as $id) {
+            $event = Event::find($id);
+            
+            if ($event && !$event->hasSales()) {
+                // Hapus gambar jika bukan gambar default
+                if ($event->gambar && $event->gambar !== 'konser.jpg' && \Illuminate\Support\Facades\Storage::disk('public')->exists($event->gambar)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($event->gambar);
+                }
+                $event->delete();
+                $deletedCount++;
+            } else {
+                $skippedCount++;
+            }
+        }
+
+        // 3. Beri feedback pesan sukses/peringatan
+        if ($deletedCount > 0 && $skippedCount > 0) {
+            return redirect()->back()->with('success', "$deletedCount event berhasil dihapus massal. $skippedCount event dilewati karena sudah ada tiket terjual.");
+        } elseif ($deletedCount > 0) {
+            return redirect()->back()->with('success', "$deletedCount event berhasil dihapus massal!");
+        } else {
+            return redirect()->back()->with('error', "Gagal menghapus! Semua event yang dipilih sudah memiliki transaksi penjualan tiket.");
+        }
+    }
+    public function clone(Event $event)
+    {
+        // 1. Duplikat data event utama (tanpa ID dan timestamp baru)
+        $newEvent = $event->replicate();
+        
+        // 2. Modifikasi judul agar user tahu ini hasil kloningan
+        $newEvent->judul = $event->judul . ' (Copy)';
+        
+        // 3. Set tanggal baru ke waktu sekarang agar tidak langsung berstatus 'Completed'
+        $newEvent->tanggal_waktu = now()->addDays(7); // default 7 hari ke depan
+        $newEvent->save();
+
+        // 4. Duplikat semua tiket yang menempel pada event tersebut
+        $event->load('tikets');
+        foreach ($event->tikets as $tiket) {
+            $newEvent->tikets()->create([
+                'tipe' => $tiket->tipe,
+                'harga' => $tiket->harga,
+                'stok' => $tiket->stok,
+            ]);
+        }
+
+        return redirect()->route('admin.events.index')->with('success', "Event '{$event->judul}' berhasil diduplikat!");
+    }
 }

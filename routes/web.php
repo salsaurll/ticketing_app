@@ -31,6 +31,10 @@ Route::prefix('admin')->name('admin.events.')->middleware(['auth', 'verified'])-
     Route::get('/events', [EventController::class, 'index'])->name('index');       // admin.events.index
     Route::get('/events/create', [EventController::class, 'create'])->name('create'); // admin.events.create
     Route::post('/events', [EventController::class, 'store'])->name('store');       // admin.events.store
+
+    Route::delete('/events/bulk-delete', [EventController::class, 'bulkDestroy'])->name('bulkDelete');    //Challenge 2: Bulk Delete
+    Route::post('/events/{event}/clone', [EventController::class, 'clone'])->name('clone');   //Challenge 4: Clone Event
+
     Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('edit'); // admin.events.edit
     Route::put('/events/{event}', [EventController::class, 'update'])->name('update'); // admin.events.update
     Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('destroy'); // admin.events.destroy
