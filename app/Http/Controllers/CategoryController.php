@@ -13,9 +13,7 @@ class CategoryController extends Controller
         return view('pages.admin.categories.index', compact('categories'));
     }
 
-    /**
-     * Store a newly created category in storage.
-     */
+    
     public function store(Request $request)
     {
         $request->validate([
@@ -30,9 +28,7 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil ditambahkan!');
     }
 
-    /**
-     * Update the specified category in storage.
-     */
+    
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -48,9 +44,7 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil diperbarui!');
     }
 
-    /**
-     * Remove the specified category from storage.
-     */
+    
     public function destroy($id)
     {
         $category = Kategori::findOrFail($id);
