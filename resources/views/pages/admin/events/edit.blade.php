@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin_layouts')
 
 @section('content')
 <div class="container mx-auto p-6 max-w-4xl space-y-6">
@@ -67,7 +67,16 @@
                 <div class="flex gap-4 mt-2">
                     <div>
                         <p class="text-xs text-gray-500 mb-1">Gambar Saat Ini:</p>
-                        <img src="{{ $event->image_url }}" class="w-32 h-32 object-cover rounded-lg border shadow-sm">
+                        @if(filter_var($event->gambar, FILTER_VALIDATE_URL))
+                            <img src="{{ $event->gambar }}" alt="{{ $event->judul }}" class="w-32 h-32 object-cover rounded-lg border shadow-sm">
+                        @elseif($event->gambar && $event->gambar !== 'konser.jpg' && Storage::disk('public')->exists($event->gambar))
+                            <img src="{{ asset('storage/' . $event->gambar) }}" alt="{{ $event->judul }}" class="w-32 h-32 object-cover rounded-lg border shadow-sm">
+                        @else
+                            <img src="{{ asset('storage/konser.jpg') }}" 
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=200&auto=format&fit=crop';" 
+                                 alt="{{ $event->judul }}" 
+                                 class="w-32 h-32 object-cover rounded-lg border shadow-sm">
+                        @endif
                     </div>
                     <div id="previewContainer" class="hidden">
                         <p class="text-xs text-gray-500 mb-1">Preview Gambar Baru:</p>

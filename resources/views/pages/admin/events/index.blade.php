@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin_layouts')
 
 @section('content')
 <div class="container mx-auto p-6 space-y-6">
@@ -64,7 +64,16 @@
                 @forelse($events as $event)
                 <tr>
                     <td>
-                        <img src="{{ $event->image_url }}" alt="{{ $event->judul }}" class="w-16 h-16 object-cover rounded-lg shadow">
+                        @if(filter_var($event->gambar, FILTER_VALIDATE_URL))
+                            <img src="{{ $event->gambar }}" alt="{{ $event->judul }}" class="w-16 h-16 object-cover rounded-lg shadow">
+                        @elseif($event->gambar && $event->gambar !== 'konser.jpg' && Storage::disk('public')->exists($event->gambar))
+                            <img src="{{ asset('storage/' . $event->gambar) }}" alt="{{ $event->judul }}" class="w-16 h-16 object-cover rounded-lg shadow">
+                        @else
+                            <img src="{{ asset('storage/konser.jpg') }}" 
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=200&auto=format&fit=crop';" 
+                                 alt="{{ $event->judul }}" 
+                                 class="w-16 h-16 object-cover rounded-lg shadow">
+                        @endif
                     </td>
                     <td class="font-bold">{{ $event->judul }}</td>
                     <td>{{ $event->kategori->nama ?? '-' }}</td>

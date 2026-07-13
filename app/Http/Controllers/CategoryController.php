@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
+    public function index()
+    {
+        $categories = Kategori::all();
+        return view('pages.admin.categories.index', compact('categories'));
+    }
+
     /**
      * Store a newly created category in storage.
      */

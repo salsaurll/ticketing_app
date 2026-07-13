@@ -43,7 +43,7 @@ class EventController extends Controller
 
         $kategoris = Kategori::all();
 
-        return view('pages.admin.dashboard', compact('events', 'kategoris'));
+        return view('pages.admin.events.index', compact('events', 'kategoris'));
     }
 
     /**

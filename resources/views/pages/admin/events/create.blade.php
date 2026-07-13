@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin_layouts')
 
 @section('content')
 <div class="container mx-auto p-6 max-w-4xl space-y-6">

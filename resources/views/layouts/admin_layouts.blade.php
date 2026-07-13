@@ -12,9 +12,13 @@
 <body class="bg-gray-50">
     <div class="min-h-screen flex">
         <!-- Sidebar -->
-        <aside class="w-64 bg-white shadow-lg">
-            <div class="p-6">
-                <h2 class="text-2xl font-bold text-gray-800 mb-6">Admin Panel</h2>
+        <aside class="w-64 bg-white shadow-lg h-screen sticky top-0 flex flex-col justify-between">
+            <div class="p-6 overflow-y-auto flex-1">
+                @if(auth()->user()->role === 'admin')
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Admin Panel</h2>
+                @else
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">User Dashboard</h2>
+                @endif
 
                 <!-- Sidebar Menu -->
                 <ul class="space-y-2">
@@ -29,43 +33,45 @@
                         </a>
                     </li>
 
-                    <li>
-                        <a href="{{ route('dashboard') }}"
-                           class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('categories.*') ? 'bg-blue-50 text-blue-600' : '' }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="w-5 h-5 mr-3">
-                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 3a3 3 0 1 0 6 0a3 3 0 1 0-6 0" />
-                            </svg>
-                            Manajemen Kategori
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.events.index') }}"
-                        class="flex items-center {{ request()->routeIs('admin.events.*') ? 'bg-blue-50' : '' }}">
-                            <svg>...</svg>
-                            Manajemen Event
-                        </a>
-                    </li>
+                    @if(auth()->user()->role === 'admin')
+                        <li>
+                            <a href="{{ route('categories.index') }}"
+                               class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('categories.*') ? 'bg-blue-50 text-blue-600' : '' }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="w-5 h-5 mr-3">
+                                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 3a3 3 0 1 0 6 0a3 3 0 1 0-6 0" />
+                                </svg>
+                                Manajemen Kategori
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.events.index') }}"
+                            class="flex items-center gap-3 px-4 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.events.*') ? 'bg-blue-50 text-blue-600 font-medium' : 'text-gray-600 hover:bg-gray-100' }}">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                Manajemen Event
+                            </a>
+                        </li>
+                    @endif
                 </ul>
             </div>
 
             <!-- User Profile Section -->
-            <div class="absolute bottom-0 w-64 p-6 border-t">
+            <div class="p-6 border-t bg-white w-full flex-shrink-0">
                 <div class="flex items-center">
-                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0">
                         {{ auth()->user()->name[0] ?? 'A' }}
                     </div>
-                    <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-900">{{ auth()->user()->name }}</p>
-                        <a href="{{ route('profile.edit') }}" class="text-xs text-blue-600 hover:text-blue-800">
-                            Profile
-                        </a>
-                        <span class="mx-1">•</span>
-                        <form method="POST" action="{{ route('logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="text-xs text-red-600 hover:text-red-800">
-                                Logout
-                            </button>
-                        </form>
+                    <div class="ml-3 overflow-hidden">
+                        <p class="text-sm font-medium text-gray-900 truncate">{{ auth()->user()->name }}</p>
+                        <div class="flex items-center text-xs text-gray-500 space-x-1">
+                            <a href="{{ route('profile.edit') }}" class="text-blue-600 hover:text-blue-800">Profile</a>
+                            <span>•</span>
+                            <form method="POST" action="{{ route('logout') }}" class="inline">
+                                @csrf
+                                <button type="submit" class="text-red-600 hover:text-red-800">Logout</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

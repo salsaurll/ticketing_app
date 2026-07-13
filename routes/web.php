@@ -18,7 +18,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['au
 // 1. CATEGORY ROUTES (Tetap Asli, Tidak Mengubah File Lain)
 // ========================================================
 Route::prefix('admin')->name('categories.')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/categories', [DashboardController::class, 'index'])->name('index'); // categories.index
+    Route::get('/categories', [CategoryController::class, 'index'])->name('index'); // categories.index
     Route::post('/categories', [CategoryController::class, 'store'])->name('store'); // categories.store
     Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('update'); // categories.update
     Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('destroy'); // categories.destroy
